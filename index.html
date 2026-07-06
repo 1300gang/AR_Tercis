@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Réalité Augmentée - Fossiles Vivants</title>
+    <!-- favicon du site -->
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Pridi&family=Young+Serif&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialisation de la scène Three.js
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true });
+        renderer.setSize(200, 200);
+        document
+          .getElementById("loading-creature")
+          .appendChild(renderer.domElement);
+
+        // Ajouter une lumière ambiante
+        const ambientLight = new THREE.AmbientLight(0x404040, 7.5); // Lumière douce
+        scene.add(ambientLight);
+
+        // Charger le modèle GLTF
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+          "all-img/FocilOrsin.glb",
+          function (gltf) {
+            const model = gltf.scene;
+            scene.add(model);
+            model.scale.set(0.7, 0.7, 0.7); // Ajustez l'échelle selon vos besoins
+
+            // Positionner la caméra
+            camera.position.z = 5;
+
+            let waveOffset = 0;
+
+            function animate() {
+              requestAnimationFrame(animate);
+              if (model) {
+                model.rotation.y += 0.005;
+                model.position.y = Math.sin(waveOffset) * 0.8;
+                waveOffset += 0.005;
+              }
+              renderer.render(scene, camera);
+            }
+
+            animate();
+          },
+          undefined,
+          function (error) {
+            console.error(
+              "Une erreur s'est produite lors du chargement du modèle GLTF.",
+              error
+            );
+          }
+        );
+
+        // Animation de la barre de progression
+        // document.getElementById("centrage-creature").style.display = "block";
+        const loadingBar = document.getElementById("loading-bar");
+        loadingBar.addEventListener("animationend", function () {
+          const loadingPage = document.getElementById("loading-page");
+          loadingPage.style.opacity = 0;
+          setTimeout(() => {
+            loadingPage.style.display = "none";
+
+            document.getElementById("lereste").style.display = "block";
+          }, 0);
+        });
+      });
+    </script>
+
+    <script src="IndexFlottantsScript.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/detect-browser@5.3.0/es/index.min.js"></script>
+
+    <!--     <script>
+    document.addEventListener('scroll', function() {
+    const menu = document.getElementById('sticky-menu');
+    const title = document.getElementById('ecartdetarace');
+    const titlePosition = title.getBoundingClientRect().bottom;
+
+    if (window.innerHeight > titlePosition) {
+              menu.style.display = 'flex';
+          } else {
+              menu.style.display = 'none';
+          }
+      });
+    
+    </script> -->
+
+    <!--     Choix d'info en fonction du devices  -->
+    <script type="module">
+      document.addEventListener("DOMContentLoaded", () => {
+        const immersiveBtn = document.getElementById("btn-immersive");
+        const fixeBtn = document.getElementById("btn-fixe");
+        const messageIphone = document.getElementById("messageIphone");
+        const messageNavigateur = document.getElementById("messageNavigateur");
+        const pannelIphone = document.getElementById("PanelIOS");
+
+        // Toujours afficher "Réalité Fixe"
+        fixeBtn.style.display = "block";
+
+        const userAgent = navigator.userAgent.toLowerCase();
+
+        // changer le message pour iphone
+        let browserName = "Inconnu";
+
+        if (userAgent.includes("chrome")) {
+          browserName = "Google Chrome";
+        } else if (userAgent.includes("safari")) {
+          browserName = "Safari";
+        } else if (userAgent.includes("firefox")) {
+          browserName = "Mozilla Firefox";
+        } else if (userAgent.includes("opera") || userAgent.includes("opr")) {
+          browserName = "Opera";
+        } else if (userAgent.includes("edg")) {
+          browserName = "Microsoft Edge";
+        } else if (userAgent.includes("trident")) {
+          browserName = "Internet Explorer";
+        }
+
+        // Mettre à jour le contenu HTML avec le nom du navigateur
+        const messageElement = document.getElementById("messageIphone");
+        if (messageElement) {
+          messageElement.innerHTML = `Vous utilisez actuellement le navigateur ${browserName}. Pour utiliser la RÉALITÉ IMMERSIVE, cliquez ici pour télécharger le navigateur <p id="LienXR">WebXR Viewer</p>.`;
+
+          // Ajouter un gestionnaire d'événements pour masquer le panneau
+
+          const closeButton = document.getElementById("boutonFermeture");
+          closeButton.addEventListener("click", function () {
+            pannelIphone.style.display = "none";
+          });
+        }
+
+        // ✅ Détection de l’environnement mobile
+        const isAndroid = userAgent.includes("android");
+
+        // ✅ Détection iOS (inclut les cas où l'userAgent contient "Macintosh" comme sur WebXRViewer)
+        const isIOS =
+          /iphone|ipad|ipod/.test(userAgent) ||
+          (userAgent.includes("macintosh") && "ontouchend" in document);
+
+        // ✅ WebXR support natif (via navigateur ou WebXRViewer)
+        const isWebXRSupported = "xr" in navigator;
+
+        // ✅ Détection spécifique WebXRViewer (utilise un userAgent custom)
+        const isWebXRViewer = userAgent.includes("webxrviewer");
+
+        // ✅ Liste des navigateurs compatibles (Android)
+        const isSupportedBrowser =
+          userAgent.includes("chrome") ||
+          userAgent.includes("firefox") ||
+          userAgent.includes("opera") ||
+          userAgent.includes("edg") || // Edge
+          userAgent.includes("brave");
+
+        // Cas 1 : iOS sans WebXR Viewer
+        if (isIOS && !isWebXRViewer) {
+          messageIphone.style.display = "block";
+          pannelIphone.style.display = "block";
+          return;
+        }
+
+        // Cas 2 : iOS avec WebXR Viewer
+        if (isIOS && isWebXRViewer) {
+          immersiveBtn.style.display = "block";
+
+          return;
+        }
+
+        // Cas 3 : Navigateur non supporté (sur n'importe quelle plateforme)
+        if (!isSupportedBrowser && !isIOS) {
+          messageNavigateur.style.display = "block";
+          return;
+        }
+
+        // Cas 4 : Android avec navigateur supporté et WebXR disponible
+        if (isAndroid && isSupportedBrowser && isWebXRSupported) {
+          immersiveBtn.style.display = "block";
+          return;
+        }
+
+        // Cas par défaut (pas compatible)
+      });
+    </script>
+
+    <script type="module">
+      document.querySelectorAll(".faq-question").forEach((question) => {
+        question.addEventListener("click", () => {
+          const faqItem = question.parentElement;
+          faqItem.classList.toggle("active");
+
+          const answer = faqItem.querySelector(".faq-answer");
+          if (faqItem.classList.contains("active")) {
+            answer.style.maxHeight = answer.scrollHeight + "px";
+          } else {
+            answer.style.maxHeight = "0";
+          }
+        });
+      });
+    </script>
+    <script type="module">
+      document.getElementById('InfoPourIOS').addEventListener('click', function() {
+          // Texte à copier
+          const textToCopy = "https://hazel-best-violet.glitch.me/";
+
+          // Utilise l'API Clipboard pour copier le texte
+          navigator.clipboard.writeText(textToCopy)
+              .then(() => {
+                  alert('Liens copier pour XRViewer');
+              })
+              .catch(err => {
+                  console.error('Erreur lors de la copie du texte: ', err);
+              });
+      });
+    </script>
+  </head>
+
+  <body>
+    <!-- Hero Banner -->
+    <section id="hero-banner">
+      <!-- Loading Page + Hero -->
+      <div id="loading-page">
+        <!--         Focil 3d -->
+        <div class="centrage-creature">
+          <div id="loading-focil-container">
+            <div id="loading-creature"></div>
+          </div>
+        </div>
+        <!--         intro -->
+        <div id="intro">
+          <span>La carrière géologique de Tercis-les-Bains présente: </span>
+        </div>
+
+        <div class="loading-content">
+          <div id="loading-bar-container">
+            <div id="loading-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="animated-text">
+        <span class="dynamic-word"> </span>
+
+        <div class="preanimeContainer1">
+          <img
+            id="OursinSautiyante"
+            src="all-img/oursin_Rendu.png"
+            alt="Logo"
+          />
+        </div>
+        <span> </span>
+        <span class="dynamic-word">LES</span>
+        <div class="preanimeContainer2">
+          <img
+            id="MeduseSautiyante"
+            src="all-img/Meduse_Rendu.png"
+            alt="Logo"
+          />
+        </div>
+        <span> </span>
+        <span class="dynamic-word">FOSSILES</span><br />
+        <span> </span>
+        <span class="dynamic-word">
+          <span class="emoji">✨</span>
+          <span class="emoji"></span>
+          <span class="word">ANIMÉS</span>
+          <span class="emoji"></span>
+          <span class="emoji">💫</span>
+        </span>
+        <span> </span>
+        <div class="preanimeContainer2">
+          <img
+            id="EtoileSautiyante"
+            src="all-img/etoileDeMer_Rendu.png"
+            alt="Logo"
+          />
+        </div>
+        <span class="dynamic-word">EN</span><br />
+        <span> </span>
+        <span class="dynamic-word">RÉALITÉ</span>
+        <span> </span>
+        <span class="dynamic-word">AUGMENTÉE</span>
+        <div class="preanimeContainer3">
+          <img
+            id="NautileSautiyante"
+            src="all-img/Nautilus_rendu.png"
+            alt="Logo"
+          />
+        </div>
+      </h1>
+
+      <!--       <div id="arrow-down"></div> -->
+    </section>
+
+    <!-- Menu Capsule -->
+    <nav id="sticky-menu" class="capsule-menu">
+      <div id="PanelIOS" class="info-bubble">
+        <!--   ici on le texte est changer dynamiquement par le js plus haut -->
+
+        <div id="boutonFermeture" class="BoutonFermeture">×</div>
+
+        <a
+          href="https://apps.apple.com/us/app/webxr-viewer/id1295998056"
+          target="_blank"
+        >
+          <div id="InfoPourIOS">
+            <div id="messageIphone">
+              Vous utilisez actuellement un navigateur inapproprié pour utiliser
+              la réalité augmentée, veuillez utiliser le navigateur WebXR
+              Viewer.
+            </div>
+
+            <div id="MicroNo">
+              <!--         vers monde NUL -->
+              <div id="btn-immersive-nul" class="icon" href>
+                <div class="container">
+                  <div class="rondSignalitique">
+                    <div class="TraitSignalitique"></div>
+                  </div>
+                    
+                  <div class="phone"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div id="messageNavigateur" class="info-bubble">
+        <p></p>
+        <p>
+          Veuillez utiliser un navigateur compatible comme
+          <a href="https://www.google.com/chrome/" target="_blank"
+            >Google Chrome</a
+          >,
+          <a href="https://www.mozilla.org/firefox/" target="_blank">Firefox</a
+          >, ou <a href="https://brave.com/" target="_blank">Brave</a>.
+        </p>
+      </div>
+
+      <div class="capsule-icons">
+        <!--         vers face -->
+        <a href="FaceTracking.html">
+          <div id="btn-fixe" class="icon">
+            <div class="recontainer">
+              <div class="rotation-bg-image">
+                <svg
+                  width="60"
+                  height="60"
+                  version="1.1"
+                  viewbox="0 0 105.83 105.83"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <g
+                    fill="none"
+                    stroke="#3498db"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <g stroke-width="7.765">
+                      <path
+                        transform="matrix(.34168 0 0 .34168 118.67 86.373)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                      <path
+                        transform="matrix(-.31257 .13801 -.13801 -.31257 283.09 175.76)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                      <path
+                        transform="matrix(.29909 -.16521 .16521 .29909 90.493 160.6)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                    </g>
+                    <g>
+                      <g stroke-width="7.465">
+                        <path
+                          transform="matrix(.3368 0 0 .3368 17.256 -66.953)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.3368 0 0 .3368 17.005 3.7762)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.00060308 .33679 -.33679 .00060308 172.51 17.779)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.00060308 .33679 -.33679 .00060308 101.78 17.655)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.23297 .24322 -.24322 .23297 114.88 -55.229)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.23297 .24322 -.24322 .23297 63.634 -6.4858)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(-.2428 .2334 -.2334 -.2428 161.08 115.5)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(-.2428 .2334 -.2334 -.2428 112.25 64.333)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.30734 .25552 -.25552 .30734 252.42 64.085)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                        <path
+                          transform="matrix(.35469 .18423 -.18423 .35469 168.36 64.975)"
+                          d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                        />
+                      </g>
+                      <path
+                        d="m48.191 137.79c-15.653-0.0868-29.814 18.488-32.484 33.912-4.471 25.821 19.487 60.685 32.484 59.971 12.997-0.71394 36.098-34.126 31.77-59.971-2.5581-15.277-16.281-33.826-31.77-33.912z"
+                      />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <div class="front-rectangle">
+                <svg
+                  width="40"
+                  height="40"
+                  version="1.1"
+                  viewbox="0 0 105.83 105.83"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <g
+                    fill="#3498db"
+                    stroke="#3498db"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <g stroke-width="7.765">
+                      <path
+                        transform="matrix(.34168 0 0 .34168 118.67 86.373)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                      <path
+                        transform="matrix(-.31257 .13801 -.13801 -.31257 283.09 175.76)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                      <path
+                        transform="matrix(.29909 -.16521 .16521 .29909 90.493 160.6)"
+                        d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                      />
+                    </g>
+                    <g stroke-width="7.465">
+                      <path
+                        transform="matrix(.3368 0 0 .3368 -191.22 -47.676)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.3368 0 0 .3368 -191.47 23.053)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.00060308 .33679 -.33679 .00060308 -35.966 37.056)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.00060308 .33679 -.33679 .00060308 -106.7 36.932)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.23297 .24322 -.24322 .23297 -93.586 -35.953)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.23297 .24322 -.24322 .23297 -144.84 12.791)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(-.2428 .2334 -.2334 -.2428 -47.387 134.77)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(-.2428 .2334 -.2334 -.2428 -96.222 83.609)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.30734 .25552 -.25552 .30734 252.42 64.085)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                      <path
+                        transform="matrix(.35469 .18423 -.18423 .35469 168.36 64.975)"
+                        d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                      />
+                    </g>
+                  </g>
+                  <path
+                    d="m52.84 6.2416c-15.653-0.0868-29.814 18.488-32.484 33.912-4.471 25.821 19.487 60.685 32.484 59.971 12.997-0.71394 36.098-34.126 31.77-59.971-2.5581-15.277-16.281-33.826-31.77-33.912z"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div></div>
+        </a>
+
+        <!--         vers monde -->
+        <a href="webxrIndex.html">
+          <div id="btn-immersive" class="icon" href>
+            <div class="container">
+              <svg
+                width="60"
+                height="60"
+                version="1.1"
+                viewbox="0 0 105.83 105.83"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <g
+                  fill="none"
+                  stroke="#3498db"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <g stroke-width="7.765">
+                    <path
+                      transform="matrix(.34168 0 0 .34168 -15.552 -10.366)"
+                      d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                    />
+                    <path
+                      transform="matrix(-.31257 .13801 -.13801 -.31257 135.3 61.888)"
+                      d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                    />
+                    <path
+                      transform="matrix(.29909 -.16521 .16521 .29909 -3.7474 43.517)"
+                      d="m112.45 142.07c2.1657 0.26847 0.70657 3.0517-0.44621 3.5995-3.124 1.4844-6.2107-1.5931-6.7527-4.4919-0.96947-5.1853 3.6557-9.4862 8.5376-9.9059 7.1643-0.61597 12.823 5.7334 13.059 12.583 0.31503 9.1298-7.8146 16.183-16.629 16.212-11.092 0.0367-19.556-9.8972-19.366-20.675 0.23016-13.053 11.98-22.935 24.72-22.519 13.91 0.45421 24.907 12.257 25.657 25.923"
+                    />
+                  </g>
+                  <g stroke-width="7.465">
+                    <path
+                      transform="matrix(.3368 0 0 .3368 18.684 -57.671)"
+                      d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                    />
+                    <path
+                      transform="matrix(.30734 .25552 -.25552 .30734 118.2 -32.654)"
+                      d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                    />
+                    <path
+                      transform="matrix(.35469 .18423 -.18423 .35469 34.142 -31.765)"
+                      d="m131.37 252.02-20.009 7.318-7.8352 19.812-7.3181-20.009-19.812-7.8352 20.009-7.3181 7.8352-19.812 7.3181 20.009z"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <div class="phone"></div>
+            </div>
+          </div>
+        </a>
+
+        <div></div>
+      </div>
+    </nav>
+
+    <div id="lereste">
+      <!-- Explication de la RA -->
+      <section id="explication-ra">
+        <h2 id="ra-title">
+          Grâce à la réalité augmentée, vivez l'expérience de la danse des
+          fossiles du Tercis
+        </h2>
+      </section>
+
+      <!-- Section Fossiles -->
+      <section id="fossiles">
+        <h1>Fossiles</h1>
+        <p>
+          Chaques fossiles est une vue d'artiste permetant d'imaginer
+          l'incarnation du plancton.
+        </p>
+
+        <!-- Carte Fossile 1 <!--  -->
+        <a
+          href="http://paleopolis.rediris.es/cg/08/M01/CG2008_M01_Plate_16.htm"
+        >
+          <div
+            class="fossile-card"
+            style="background-image: url('all-img/FondOursin.png');"
+          >
+            <div class="fossile-date">Crétacé</div>
+            <h2>Cimicellus clavellus</h2>
+            <div
+              class="imageFossille"
+              style="
+                background-image: url('all-img/oursin_Rendu_F.png');
+              "
+            ></div>
+            <p>En savoir plus.</p>
+          </div>
+        </a>
+
+        <!-- Carte Fossile 2 -->
+        <a
+          href="http://paleopolis.rediris.es/cg/08/M01/CG2008_M01_Plate_14.htm"
+        >
+          <div
+            class="fossile-card"
+            style="background-image: url('all-img/FondEtoileDeMer.png');"
+          >
+            <div class="fossile-date">Crétacé</div>
+            <h2>Coraliella brachialis</h2>
+            <div
+              class="imageFossille"
+              style="
+              background-image: url('all-img/Meduse_Rendu_F.png');
+              "
+            ></div>
+            <p>En savoir plus.</p>
+          </div>
+        </a>
+
+        <!-- Carte Fossile 3 -->
+        <a href="https://ammonites.org/Fiches/1399.htm">
+          <div
+            class="fossile-card"
+            style="background-image: url('all-img/FondNautilus.png');"
+          >
+            <div class="fossile-date">Crétacé</div>
+            <h2>Pachydiscus</h2>
+            <br />
+            <div
+              class="imageFossille"
+              style="
+                background-image: url('all-img/Nautilus_rendu_F.png');
+              "
+            ></div>
+            <p>En savoir plus.</p>
+          </div>
+        </a>
+
+        <!-- Carte Fossile 4 -->
+        <a
+          href="http://paleopolis.rediris.es/cg/08/M01/CG2008_M01_Plate_08.htm"
+        >
+          <div
+            class="fossile-card"
+            style="background-image: url('all-img/FondMeduse.png');"
+          >
+            <div class="fossile-date">Crétacé</div>
+            <h2>Gilianella tenuibrachialis</h2>
+            <div
+              class="imageFossille"
+              style="
+                background-image: url('all-img/etoileDeMer_Rendu_F.png');
+              "
+            ></div>
+            <p>En savoir plus.</p>
+          </div>
+        </a>
+      </section>
+
+      <!-- Financeurs et Crédits -->
+      <section id="financeurs-credits">
+        <h2>Financeurs et Crédits</h2>
+        <p>Remerciements à nos partenaires et financeurs...</p>
+        <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/Ville Tercis.png"
+            class="custom-logo"
+            alt="ville de Tercis"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/Prefet lande.png"
+            class="custom-logo"
+            alt="Prefet des Landes"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/FranceRelance.png"
+            class="custom-logo"
+            alt="France Relance"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/Xl Landes.png"
+            class="custom-logo"
+            alt="departement des Landes"
+            decoding="async"
+        /></a>
+               <a
+          href="/img_Off/cen-logo.webp"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="/img_Off/cen-logo.webp"
+            class="custom-logo"
+            alt="Fédération des conservatoires d'espaces naturels"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/nature40.png"
+            class="custom-logo"
+            alt="ens lande nature 40"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="https://reseau-cen.org/wp-content/uploads/logo.svg"
+            class="custom-logo"
+            alt="Fédération des conservatoires d'espaces naturels"
+            decoding="async"
+        /></a>
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/Asso Reservenatt.png"
+            class="custom-logo"
+            alt="association des réserves geologiques de saucat sur brede"
+            decoding="async"
+        /></a>
+
+               <a
+          href="https://reseau-cen.org/"
+          class="custom-logo-link"
+          rel="home"
+          aria-current="page"
+          ><img
+            src="img_Off/unnamedds.png"
+            class="custom-logo"
+            alt="Segnanx et Adour"
+            decoding="async"
+        /></a>
+
+
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq">
+        <h2>Questions Fréquentes</h2>
+
+        <!--         <div id = "blocketoile">
+                  <svg data-v-7be567c0="" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 467 467"><path d="M300.621 88.438c4.189 9.722 14.432 15.636 24.947 14.403 66.604-7.81 125.748 19.982 138.827 68.791 13.078 48.81-24.247 102.45-85.832 128.988-9.723 4.19-15.637 14.433-14.404 24.948 7.81 66.603-19.981 125.748-68.791 138.827-48.809 13.078-102.449-24.247-128.988-85.832-4.189-9.723-14.432-15.637-24.947-14.404-66.604 7.81-125.75-19.981-138.828-68.791-13.078-48.809 24.247-102.45 85.833-128.988 9.723-4.19 15.636-14.433 14.403-24.948-7.81-66.603 19.982-125.748 68.791-138.827 48.81-13.078 102.45 24.247 128.989 85.833z" fill="#FFCC63"></path></svg>
+        </div> -->
+
+        <div class="faq-container">
+          <h1>FAQ - Utilisation de la Réalité Augmentée</h1>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Comment obtenir la meilleure expérience AR ?
+            </div>
+            <div class="faq-answer">
+              Assurez-vous d'être dans un environnement bien éclairé et tenez
+              votre appareil de manière stable. Les marqueurs doivent être
+              clairement visibles par la caméra.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Pourquoi les modèles 3D tremblent-ils ou sont-ils instables ?
+            </div>
+            <div class="faq-answer">
+              Cela peut être dû à un éclairage insuffisant ou à des mouvements
+              brusques. Essayez de stabiliser votre appareil et assurez-vous que
+              les marqueurs sont bien éclairés.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Comment optimiser les performances sur mon appareil ?
+            </div>
+            <div class="faq-answer">
+              Fermez les applications inutiles en arrière-plan pour libérer des
+              ressources. Si possible, utilisez une connexion Wi-Fi stable pour
+              une meilleure expérience.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Pourquoi certains fossiles n'apparaissent-ils pas correctement ?
+            </div>
+            <div class="faq-answer">
+              Il se peut que le modèle 3D soit trop complexe pour votre
+              appareil. Essayez de mettre à jour votre navigateur pour une
+              meilleure compatibilité.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Comment puis-je interagir avec les modèles 3D ?
+            </div>
+            <div class="faq-answer">
+              Vous pouvez faire apparaître des fossiles vivants en touchant
+              votre écran.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Pourquoi l'application demande-t-elle l'accès à ma caméra ?
+            </div>
+            <div class="faq-answer">
+              L'accès à la caméra est nécessaire pour détecter les marqueurs AR
+              et afficher les modèles 3D en réalité augmentée. Vos données
+              restent confidentielles et ne sont pas enregistrées.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Que faire si l'application se ferme soudainement ?
+            </div>
+            <div class="faq-answer">
+              Cela peut être dû à un manque de ressources sur votre appareil.
+              Essayez de fermer d'autres applications en arrière-plan et
+              redémarrez l'application.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              Comment signaler un problème ou donner des suggestions ?
+            </div>
+            <div class="faq-answer">
+              Vous pouvez nous contacter via le formulaire de contact sur notre
+              site web ou envoyer un email à notre équipe de support. Vos
+              retours sont précieux pour améliorer l'expérience utilisateur.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">
+              L'application est-elle compatible avec tous les appareils ?
+            </div>
+            <div class="faq-answer">
+              L'application est optimisée pour les appareils récents. Cependant,
+              certains appareils plus anciens peuvent rencontrer des limitations
+              de performance. Assurez-vous que votre système d'exploitation est
+              à jour.
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <div class="footer-content">
+          <p>&copy; 2025 Tous droits réservés.</p>
+          <p>
+            Crédits :
+            <a href="https://milletroiscents.com" target="_blank">Christian</a>
+          </p>
+
+        </div>
+        <div class="footer-logo">
+
+        </div>
+        <div class="footer-address">
+          <p>
+            1219 Rte de Paillon<br />
+            40380 Poyartin<br />
+            France
+          </p>
+          <div id="map-container">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d922.9715396808434!2d-1.117147759373494!3d43.68014689010871!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd56afced730790b%3A0x3bab3daded011be1!2sCarri%C3%A8re%20g%C3%A9ologique%20de%20Tercis-les-Bains!5e0!3m2!1sfr!2sfr!4v1745354552255!5m2!1sfr!2sfr"
+              width="180"
+              height="150"
+              style="border: 0"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

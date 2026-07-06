@@ -1,0 +1,29 @@
+# PROJET : SITE REALITE AUGMENTEE - VILLE DE TERCIS
+
+
+## 1. Description
+Site web vitrine statique intégrant des fonctionnalités de Réalité Augmentée pour montrer des fossiles.
+
+## 2. Technologies Utilisées
+Le projet repose sur les technologies web standards :
+* HTML5
+* CSS3
+* JavaScript (ES6+)
+* Librairie : A-Frame, mindar.js, three.js, WebXr.js
+
+## 3. Déploiement
+Le projet ne nécessite aucune installation de dépendances.
+Procédure :
+1.  Dézipper l'archive sur votre poste.
+2.  Uploader l'ensemble des dossiers et fichiers sur le serveur cible.
+L'accès se fait directement via l'index : `index.html`.
+
+## 4. Structure des dossiers (Arborescence principale)
+* `/index.html` : Fichier principal d'entrée.
+* `/FaceTracking.html` :
+* `/js/` : Contient les scripts JavaScript (y compris la logique RA).
+* `/Focil/` : Contient les modèles 3D des fossiles.
+* `/img_Off/` : Contient les images officiel.
+
+---
+Christian Vannier/ christivannier@gmail.com

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+            <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
+    <title>Touch Gestures with GLTF</title>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Pridi&family=Young+Serif&display=swap"
+      rel="stylesheet"
+    />
+    <link type="text/css" rel="stylesheet" href="stylesi.css" />
+    
+    <!-- IMPORTANT: URLs CORRIGÉES POUR THREE.JS -->
+    <!-- Version r128 qui existe vraiment sur cdnjs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GLTFLoader pour la version r128 -->
+    <script>
+      // On doit attendre que THREE soit chargé avant de charger GLTFLoader
+      window.addEventListener('load', function() {
+        if (typeof THREE !== 'undefined') {
+          // Créer GLTFLoader manuellement pour la version r128
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js';
+          document.head.appendChild(script);
+        }
+      });
+    </script>
+    
+    <style>
+      body{    
+        background-image: url('/all-img/HSN_4912.jpeg');
+        background-size: cover;
+        background-position: center;
+      }
+      /* Style pour le message d'avertissement */
+      #browser-warning {
+        position: absolute;
+        bottom: 0%;
+        left: 0;
+        width: auto;
+        background-color: var(--color-accent);
+        color: var(--color-de-fond);
+        text-align: center;
+        padding: 2vh;
+        z-index: 1000;
+        font-size: 1.2em;
+      }
+
+      #browser-recommendation {
+        background-color: var(--color-accent);
+        color: var(--color-de-fond);
+        top: -150%;
+        left: -0%;
+        border-radius: 10px;
+        padding: 10px 20px;
+        margin: 20px auto;
+        max-width: 200px;
+        text-align: center;
+      }
+
+      #blocInformation {
+        width: 300px;
+        height: 300px;
+        margin: 20px auto;
+        border-radius: 5px;
+        overflow: hidden;
+        text-align: center;
+        vertical-align: top;
+        left: 50;
+        color: var(--color-de-fond);
+        font-size: 1em;
+        padding: 0 20px 20px 20px;
+      }
+
+      #MessageConteneur {
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .fossile-date{
+        font-size: 1.3em;
+      }
+      
+      h1 {
+        text-align: center;
+        text-transform: uppercase;
+        color: var(--color-font-sombre);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Message d'avertissement pour les utilisateurs iOS -->
+    <div id="browser-warning" style="display: none">
+      Pour utiliser la réalité augmentée, veuillez utiliser le navigateur
+      <a
+        href="https://apps.apple.com/us/app/webxr-viewer/id1295998056"
+        target="_blank"
+        >WebXR Viewer</a
+      >.
+    </div>
+
+    <div id="MessageConteneur">
+      <!-- titre -->
+      <h1>RÉALITÉ IMMERSIVE</h1>
+      <!-- Message d'information -->
+      <div
+        id="blocInformation"
+        style="
+          background-color: var(--color-secondary);
+          display: block;
+          right: 50%-150px;
+        "
+      >
+        <div class="fossile-date">information</div>
+        <p>
+          Lorsque vous lancez l'application en appuyant sur le bouton 'Commencer',
+          en <b><u>cliquant sur l'écran</u></b>, des créatures apparaissent dans l'espace
+          réel. N'hésitez pas à vous déplacer autour et à en faire apparaître
+          partout dans l'espace.
+        </p>
+      </div>
+    </div>
+
+    <!-- IMPORTANT: Charger le script APRÈS un délai pour s'assurer que THREE est chargé -->
+    <script>
+      // On attend que THREE.js et GLTFLoader soient chargés
+      setTimeout(function() {
+        console.log("Vérification de THREE.js...");
+        if (typeof THREE !== 'undefined') {
+          console.log("THREE.js est chargé, version:", THREE.REVISION);
+          
+          // Attendre encore un peu pour GLTFLoader
+          setTimeout(function() {
+            console.log("Chargement du script WebXR...");
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = 'ScriptWebXRIndex.js';
+            document.body.appendChild(script);
+          }, 500);
+        } else {
+          console.error("THREE.js n'est pas chargé!");
+          alert("Erreur de chargement de Three.js. Veuillez recharger la page.");
+        }
+      }, 1000);
+    </script>
+  </body>
+</html>
